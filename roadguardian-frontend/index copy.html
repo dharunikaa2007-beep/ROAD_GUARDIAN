@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoadGuardian — Smart Road Hazard Management | VIT Vellore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="stylesheet" href="style.css">
+<script>
+  (function(){
+    try{
+      var saved = localStorage.getItem('rg-theme');
+      var theme = saved || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+    }catch(e){ document.documentElement.setAttribute('data-theme', 'dark'); }
+  })();
+</script>
+</head>
+<body>
+
+<!-- Icon sprite for the transplanted Management hub/kanban UI -->
+<svg style="display:none">
+<defs>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17H2.5L12 3z"/><path d="M12 9.5v5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.3"/><circle cx="4.5" cy="6" r="2"/><circle cx="19.5" cy="6" r="2"/><circle cx="4.5" cy="18" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6.2 7.3L10.2 10.7M17.8 7.3L13.8 10.7M6.2 16.7L10.2 13.3M17.8 16.7L13.8 13.3"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3L5.6 5.6"/></symbol>
+<symbol id="i-cone" viewBox="0 0 24 24"><path d="M12 3l6 17H6L12 3z"/><path d="M8.3 14h7.4M9.6 10.2h4.8"/><path d="M4 20h16"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L6 13h5l-1 8 8-11h-5l1-7z"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.7 6 11.2A6 6 0 0112 20a6 6 0 01-6-5.8C6 10.7 9 7 12 3z"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3l4.5 6.5H14L18 15h-4v6h-4v-6H6l4-5.5H7.5L12 3z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3.5 20c.5-3.5 3-5.5 5.5-5.5s5 2 5.5 5.5"/><path d="M15 15c2 0 4.2 1.4 4.7 4.2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1112 0c0 3.5 1 5.5 2 7H4c1-1.5 2-3.5 2-7z"/><path d="M9.5 20a2.5 2.5 0 005 0"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0110 4a8.5 8.5 0 1010 10.5z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A17 17 0 013 6.2 2 2 0 015 4z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 114 2c-1 1-1.5 1.5-1.5 3"/><circle cx="12" cy="17.3" r="0.6" fill="currentColor"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 6 11-13"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/><path d="M5 19L19 5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 9c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 5.4 0"/><path d="M2.5 15c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 5.4 0"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.5 6.5l7.5 6 7.5-6"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-buildings" viewBox="0 0 24 24"><rect x="3" y="9" width="7" height="12"/><rect x="12" y="4" width="9" height="17"/><path d="M6 12h1M6 15h1M6 18h1M15 8h1M15 11h1M15 14h1M15 17h1"/></symbol>
+<symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="1.8"/><path d="M6 15.5c.5-1.5 1.5-2 2.5-2s2 .5 2.5 2M14 9.5h5M14 13h5M14 16h3"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="8.5" y="2.5" width="7" height="3" rx="1"/><path d="M8 10.5h8M8 13.5h8M8 16.5h5"/></symbol>
+<symbol id="i-lamp" viewBox="0 0 24 24"><circle cx="15.5" cy="6" r="3"/><path d="M12 22v-8.5M8 22h8M12 13.5c-2.2 0-4-1.5-4-4"/></symbol>
+<symbol id="i-bump" viewBox="0 0 24 24"><path d="M3 16c3-6 15-6 18 0"/><path d="M3 19h18"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3l5 8 5-8M7 21l5-8 5 8"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/></symbol>
+<symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M9 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-3"/><path d="M14 4h6v6M20 4L11 13"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 4h11l-3 4 3 4H6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5L11 13"/><path d="M21.5 2.5l-6.5 19-4-8-8-4z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs>
+</svg>
+
+<!-- ================= SITE PRELOADER ================= -->
+<!-- Shown first, on top of everything (even the login screen), then fades
+     out on its own. Reuses the same branded "boot sequence" look as the
+     dashboard's AR-HUD hero, just detached so it plays immediately on open. -->
+<div class="site-loader" id="siteLoader">
+  <div class="site-loader-mark">
+    <span class="site-loader-title">Road&nbsp;Guardian</span>
+    <span class="site-loader-sub">Smart Hazard System</span>
+  </div>
+  <div class="site-loader-lines" id="siteLoaderLines"></div>
+</div>
+
+<!-- ================= LOGIN SCREEN (merged) ================= -->
+<div id="loginScreen" class="login-screen">
+  <!-- Real photo backdrop + overlays -->
+  <div class="bg-photo"></div>
+  <div class="bg-scrim"></div>
+  <div class="bg-vignette"></div>
+  <div class="grain-layer"></div>
+  <div class="spotlight-layer" id="spotlight"></div>
+
+  <!-- Live brand chip (pops over the darkened top-left corner) -->
+  <div class="brand-chip">
+    <div class="brand-lockup">
+      <svg viewBox="0 0 100 110" class="shield-svg">
+        <path d="M50 2 L95 20 V55 C95 85 75 100 50 108 C25 100 5 85 5 55 V20 Z" class="shield-shape"/>
+        <path d="M50 25 L72 60 L60 60 L60 88 L40 88 L40 60 L28 60 Z" class="shield-mark"/>
+      </svg>
+      <div class="login-brand-text">
+        <h1>ROAD <span class="accent">GUARDIAN</span></h1>
+        <p class="login-brand-sub">DATABASE SYSTEM</p>
+      </div>
+    </div>
+    <div class="tagline">
+      <p>Identify. Report. Analyze.</p>
+      <p>Build <span class="accent">Safer Roads.</span></p>
+    </div>
+  </div>
+
+  <!-- Page grid: header / main / footer, all within 100vh -->
+  <div class="page">
+
+    <main class="main-row">
+      <div class="feature-list">
+        <div class="feature-item" tabindex="0" data-msg="Live hazard reporting form opens here in the full dashboard.">
+          <span class="feature-icon icon-red">&#9888;</span>
+          <div>
+            <h3>HAZARD REPORTING</h3>
+            <p>Report road hazards in real-time</p>
+          </div>
+        </div>
+        <div class="feature-item" tabindex="0" data-msg="Live monitoring map opens here in the full dashboard.">
+          <span class="feature-icon icon-amber">&#128205;</span>
+          <div>
+            <h3>LIVE MONITORING</h3>
+            <p>Track and monitor hazard zones</p>
+          </div>
+        </div>
+        <div class="feature-item" tabindex="0" data-msg="Risk analysis charts open here in the full dashboard.">
+          <span class="feature-icon icon-green">&#128200;</span>
+          <div>
+            <h3>RISK ANALYSIS</h3>
+            <p>Analyze risk levels and patterns</p>
+          </div>
+        </div>
+        <div class="feature-item" tabindex="0" data-msg="Alert preferences open here in the full dashboard.">
+          <span class="feature-icon icon-blue">&#128276;</span>
+          <div>
+            <h3>INSTANT ALERTS</h3>
+            <p>Get notified about critical hazards</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card-wrap">
+        <form class="login-card" id="loginForm" autocomplete="off">
+          <div class="card-glow"></div>
+          <div class="card-logo">
+            <svg viewBox="0 0 100 110" class="shield-svg card-shield">
+              <path d="M50 2 L95 20 V55 C95 85 75 100 50 108 C25 100 5 85 5 55 V20 Z" class="shield-shape"/>
+              <path d="M50 25 L72 60 L60 60 L60 88 L40 88 L40 60 L28 60 Z" class="shield-mark"/>
+            </svg>
+          </div>
+          <h2 class="card-title">ROAD <span class="accent">GUARDIAN</span></h2>
+          <p class="card-sub">DATABASE SYSTEM</p>
+
+          <div class="divider-label"><span></span><b>SECURE ACCESS PORTAL</b><span></span></div>
+
+          <label class="field-label" for="userId">USER ID</label>
+          <div class="input-group">
+            <input type="text" id="userId" name="userId" placeholder="Enter your user ID" required />
+            <span class="input-icon">&#128100;</span>
+          </div>
+
+          <label class="field-label" for="password">PASSWORD</label>
+          <div class="input-group">
+            <input type="password" id="password" name="password" placeholder="Enter your password" required />
+            <button type="button" class="input-icon login-icon-btn" id="togglePassword" aria-label="Toggle password visibility">&#128065;</button>
+          </div>
+
+          <div class="row-between">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberMe" />
+              <span class="hazard-check"><i>&#9888;</i></span>
+              <span class="cb-text">Remember me</span>
+            </label>
+            <a href="#" class="forgot-link">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="btn-login">
+            <span class="btn-road"></span>
+            <span class="btn-car" aria-hidden="true">
+              <svg viewBox="0 0 48 24" class="car-svg">
+                <path d="M4 16 C4 12 7 9 11 9 L14 9 C15.5 6 18 4 21 4 L30 4 C33.5 4 36.5 6 38 9.5 L41 10 C43.5 10.5 45 12.5 45 15 L45 16 L4 16 Z" class="car-body"/>
+                <circle cx="14" cy="18" r="3.4" class="car-wheel"/>
+                <circle cx="36" cy="18" r="3.4" class="car-wheel"/>
+                <rect x="19" y="6.5" width="16" height="6" rx="1.5" class="car-window"/>
+              </svg>
+            </span>
+            <span class="btn-label">LOGIN</span>
+            <span class="arrow">&#8594;</span>
+          </button>
+
+          <div class="or-divider"><span></span><b>OR</b><span></span></div>
+
+          <button type="button" class="btn-otp">
+            <span class="otp-icon">&#128241;</span> LOGIN WITH OTP
+          </button>
+
+          <div class="trust-row">
+            <div class="trust-item" data-tip="TLS-encrypted connection"><span class="trust-icon">&#9989;</span>SECURE</div>
+            <div class="trust-item" data-tip="AES-256 data at rest"><span class="trust-icon">&#128274;</span>ENCRYPTED</div>
+            <div class="trust-item" data-tip="99.9% uptime SLA"><span class="trust-icon">&#10004;</span>RELIABLE</div>
+            <div class="trust-item" data-tip="Live hazard tracking, always on"><span class="trust-icon">&#128337;</span>24/7 MONITORING</div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer class="footer-row">
+      <div class="system-time" id="systemTime" tabindex="0" title="Click to toggle 12/24-hour format">
+        <span class="clock-icon">&#128337;</span>
+        <div>
+          <div class="time-value" id="timeValue">00:00:00</div>
+          <div class="date-value" id="dateValue">--- -- ----</div>
+        </div>
+      </div>
+
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <div>
+          <span class="status-label">SYSTEM STATUS</span>
+          <span class="status-value">ONLINE</span>
+        </div>
+      </div>
+
+      <div class="hazard-snapshot">
+        <span class="snapshot-title">HAZARD SNAPSHOT</span>
+        <div class="snapshot-item">
+          <span class="snap-icon icon-red">&#9888;</span>
+          <div><b id="statActive">0</b><small>ACTIVE HAZARDS</small></div>
+        </div>
+        <div class="snapshot-item">
+          <span class="snap-icon icon-amber">&#128205;</span>
+          <div><b id="statRoads">0</b><small>AFFECTED ROADS</small></div>
+        </div>
+        <div class="snapshot-item">
+          <span class="snap-icon icon-amber">&#9888;</span>
+          <div><b id="statHigh">0</b><small>HIGH RISK ZONES</small></div>
+        </div>
+        <div class="snapshot-item">
+          <span class="snap-icon icon-green">&#128737;</span>
+          <div><b id="statResolved">0</b><small>RESOLVED TODAY</small></div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <div class="login-toast" id="loginToast"></div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<!-- background ambience -->
+<div class="ambient-glow ambient-glow--a"></div>
+<div class="ambient-glow ambient-glow--b"></div>
+<div class="noise-overlay"></div>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="logo-mark">
+      <svg viewBox="0 0 100 110" fill="none">
+        <path d="M50 2 L95 20 V55 C95 85 75 100 50 108 C25 100 5 85 5 55 V20 Z" fill="rgba(232,51,44,0.15)" stroke="#E8332C" stroke-width="4"/>
+        <path d="M50 25 L72 60 L60 60 L60 88 L40 88 L40 60 L28 60 Z" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Road<span class="brand-accent">Guardian</span></span>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <a href="#home" class="sb-link active" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5M5 10v9a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Dashboard
+    </a>
+    <a href="#report-hazard" class="sb-link" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Report Hazard
+    </a>
+    <a href="#my-reports" class="sb-link" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      My Reports
+    </a>
+    <a href="#complaints" class="sb-link" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M2 12l1.6 1.6L9 8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1h11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      All Complaints
+    </a>
+    <a href="#map" class="sb-link" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 4v13M15 7v13" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+      Map View
+    </a>
+    <div class="sb-link sb-link--parent" id="sbMgmtToggle" href="#management" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="5" cy="6" r="1.7" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="19" cy="6" r="1.7" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="5" cy="18" r="1.7" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="19" cy="18" r="1.7" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M6.4 7L10.3 10.6M17.6 7L13.7 10.6M6.4 17L10.3 13.4M17.6 17L13.7 13.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Management
+      <svg class="sb-chev" id="sbMgmtChev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-submenu open" id="sbMgmtSub">
+      <a href="#management" class="sb-sublink active" id="sbSubOverview">Overview</a>
+      <a href="#management" class="sb-sublink" id="sbSubCenter">Management Center</a>
+    </div>
+    <a href="#analytics" class="sb-link" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      Analytics
+    </a>
+    <a href="#settings" class="sb-link" data-sb-link>
+      <svg class="sb-icon" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M19.4 13.5a1.65 1.65 0 000-3l1.3-1a1.65 1.65 0 00-1.9-2.6l-1.5.6a1.65 1.65 0 01-2.1-1l-.3-1.6a1.65 1.65 0 00-3.3 0l-.3 1.6a1.65 1.65 0 01-2.1 1l-1.5-.6a1.65 1.65 0 00-1.9 2.6l1.3 1a1.65 1.65 0 000 3l-1.3 1a1.65 1.65 0 001.9 2.6l1.5-.6a1.65 1.65 0 012.1 1l.3 1.6a1.65 1.65 0 003.3 0l.3-1.6a1.65 1.65 0 012.1-1l1.5.6a1.65 1.65 0 001.9-2.6l-1.3-1z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sb-divider"><span>QUICK ACTIONS</span></div>
+
+  <div class="sb-quick">
+    <button type="button" class="sb-quick-item" id="sbEmergencyBtn">
+      <span class="sb-quick-icon sb-quick-icon--red">
+        <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1.2 1.2 0 011.2-.3 11.4 11.4 0 003.5.6 1.2 1.2 0 011.2 1.2V20a1.2 1.2 0 01-1.2 1.2C10.7 21.2 2.8 13.3 2.8 3.9A1.2 1.2 0 014 2.7h3.3a1.2 1.2 0 011.2 1.2 11.4 11.4 0 00.6 3.5 1.2 1.2 0 01-.3 1.2z" fill="currentColor"/></svg>
+      </span>
+      <span><b>Emergency Alert</b><small>Report urgent issue</small></span>
+    </button>
+    <button type="button" class="sb-quick-item" id="sbLiveMonitorBtn">
+      <span class="sb-quick-icon sb-quick-icon--amber">
+        <svg viewBox="0 0 24 24"><path d="M12 21c-4-4-7-7.8-7-11.5A7 7 0 0119 9.5C19 13.2 16 17 12 21Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.4" fill="currentColor"/></svg>
+      </span>
+      <span><b>Live Monitoring</b><small>View hazard map</small></span>
+    </button>
+    <button type="button" class="sb-quick-item" id="sbHelpBtn">
+      <span class="sb-quick-icon sb-quick-icon--blue">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 17v.01M12 14c0-2 2-2 2-4a2 2 0 10-4 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      </span>
+      <span><b>Help Center</b><small>Get support</small></span>
+    </button>
+  </div>
+</aside>
+
+<div class="main-area">
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar" id="navbar">
+  <div class="nav-left">
+    <div class="logo-mark">
+      <svg viewBox="0 0 100 110" fill="none">
+        <path d="M50 2 L95 20 V55 C95 85 75 100 50 108 C25 100 5 85 5 55 V20 Z" fill="rgba(232,51,44,0.15)" stroke="#E8332C" stroke-width="4"/>
+        <path d="M50 25 L72 60 L60 60 L60 88 L40 88 L40 60 L28 60 Z" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Road<span class="brand-accent">Guardian</span></span>
+      <span class="brand-sub">Smart Road Hazard Management</span>
+    </div>
+    <span class="campus-chip">VIT&nbsp;Vellore</span>
+  </div>
+
+  <nav class="nav-center" id="navCenter">
+    <a href="#home" class="nav-link active" data-link>
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5M5 10v9a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Home
+    </a>
+    <a href="#complaints" class="nav-link" data-link>
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M2 12l1.6 1.6L9 8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1h11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Reports
+    </a>
+    <a href="#map" class="nav-link" data-link>
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 4v13M15 7v13" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+      Map
+    </a>
+    <a href="#management" class="nav-link" data-link>
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 21h18M6 21V8l6-4 6 4v13M10 21v-6h4v6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Management
+    </a>
+    <a href="#analytics" class="nav-link" data-link>
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      Analytics
+    </a>
+    <span class="nav-underline" id="navUnderline"></span>
+  </nav>
+
+  <div class="nav-right">
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day drive mode" data-tip="Switch drive mode">
+      <span class="theme-toggle-track">
+        <span class="theme-toggle-icon theme-toggle-icon--sun">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="theme-toggle-icon theme-toggle-icon--moon">
+          <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 1010.5 10.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="theme-toggle-knob"></span>
+      </span>
+    </button>
+    <button class="icon-btn" aria-label="Notifications" data-tip="Notifications">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      <span class="notif-dot">3</span>
+    </button>
+    <div class="profile-chip">
+      <div class="avatar">A</div>
+      <div class="profile-text">
+        <span class="profile-name">Admin</span>
+        <span class="profile-role">Municipal Officer</span>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<div id="view-dashboard" class="app-view active">
+
+<!-- ================= HERO / AR HUD WINDSHIELD ================= -->
+<section class="arhud-hero" id="home">
+  <div class="arhud-root">
+  <div class="boot" id="boot">
+    <div class="boot-mark">
+      <span class="boot-title">Road&nbsp;Guardian</span>
+      <span class="boot-sub">Smart Hazard System</span>
+    </div>
+    <div class="boot-lines" id="bootLines"></div>
+  </div>
+  
+  <div class="cabin" id="cabin">
+    <div class="interior-vignette"></div>
+    <div class="ambient-strip ambient-strip--base"></div>
+    <div class="ambient-strip ambient-strip--left"></div>
+    <div class="ambient-strip ambient-strip--right"></div>
+  
+    <div class="hud-windshield" id="windshield">
+      <div class="hud-sky"></div>
+      <div class="hud-stars"></div>
+      <div class="skyline"></div>
+      <div class="atmosphere"></div>
+      <div class="hud-tree-line"></div>
+      <div class="hud-gate-arch"><span class="hud-gate-line">VIT</span><span class="hud-gate-line hud-gate-line--big">VELLORE</span></div>
+  
+      <div class="hud-road" id="roadEl">
+        <div class="hud-road-surface"></div>
+        <div class="road-texture"></div>
+        <div class="road-wet-glow" id="roadWetGlow"></div>
+        <div class="road-edge road-edge--l"></div>
+        <div class="road-edge road-edge--r"></div>
+        <div class="depth-rings" id="depthRings"></div>
+        <div class="lane-glow"></div>
+        <div class="lane-glow lane-glow--r"></div>
+        <div id="streetlights"></div>
+      </div>
+      <div class="headlight-bloom"></div>
+      <div class="hazard-road-glow" id="roadGlow"></div>
+  
+      <div class="fog-layer" id="fogLayer"></div>
+      <div class="rain-layer" id="rainLayer"><div class="rain-mist"></div></div>
+  
+      <!-- top bar: minimal projected typography -->
+      <div class="hud-top">
+        <div class="hud-brand">
+          <span class="hud-brand-name"><span class="dot"></span>Road Guardian</span>
+          <span class="hud-brand-sub">Live Road Intelligence</span>
+        </div>
+        <div class="hud-right">
+          <span class="item" id="hudClock">22:48</span>
+          <span class="sep"></span>
+          <span class="item" id="hudBatt">78%</span>
+          <span class="sep"></span>
+          <span class="item"><span class="v2x-pulse"></span>V2X</span>
+          <span class="sep"></span>
+          <span class="item">GPS <span class="gps-dots"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></span></span>
+        </div>
+      </div>
+      <div class="hud-speed">
+        <span class="hud-speed-val" id="speedVal">086</span>
+        <span class="hud-speed-unit">KM/H</span>
+        <span class="hud-speed-line"></span>
+      </div>
+  
+      <!-- AR hazard layer -->
+      <div class="ar-layer" id="arLayer"></div>
+  
+      <!-- driver safety alert -->
+      <div class="alert-slide" id="alertSlide">
+        <div class="hud-alert-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div class="hud-alert-body">
+          <span class="hud-alert-title">Critical hazard ahead</span>
+          <span class="hud-alert-sub" id="alertSlideSub">Pothole · 45m · High severity</span>
+          <span class="alert-route" id="alertRoute">Safe route available</span>
+        </div>
+        <button class="alert-close" id="alertClose" aria-label="Dismiss">&times;</button>
+      </div>
+  
+      <!-- navigation -->
+      <div class="mini-map">
+        <div class="mini-map-head"><span>Route ahead</span><span class="live">Live</span></div>
+        <svg class="mini-map-svg" viewBox="0 0 200 130">
+          <path class="mm-path" d="M20 118 L20 20 L100 20"/>
+          <path class="mm-path" d="M100 20 L180 20 L180 90"/>
+          <path class="mm-path" d="M60 20 L60 118"/>
+          <path class="mm-route" d="M20 118 L20 40 L100 40 L100 90 L180 90"/>
+          <circle class="mm-dot" cx="20" cy="118" r="3.4" fill="#8B7CFF"/>
+          <circle class="mm-dot" id="mmH1" cx="60" cy="40" r="2.8" fill="#E5484D"/>
+          <circle class="mm-dot" id="mmH2" cx="100" cy="90" r="2.8" fill="#F0A93B"/>
+          <circle class="mm-dot" cx="150" cy="90" r="2.8" fill="#34D399"/>
+          <circle class="mm-dot" cx="180" cy="90" r="3.4" fill="#F3F4F8"/>
+        </svg>
+        <div class="mini-map-note" id="mapNote">Safe route available</div>
+      </div>
+  
+      <!-- quick actions -->
+      <div class="quick-dock">
+        <button class="dock-btn dock-btn--voice" id="voiceBtn">
+          <span class="dock-label">Voice report</span>
+          <span class="dock-btn-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="currentColor" stroke-width="1.7"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <span class="dock-toast" id="voiceToast">Listening…</span>
+        </button>
+        <button class="dock-btn dock-btn--log" id="logBtn">
+          <span class="dock-label">One-tap log</span>
+          <span class="dock-btn-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="dock-toast" id="logToast">Hazard logged ✓</span>
+        </button>
+      </div>
+  
+      <button class="settings-fab" id="settingsFab" aria-label="HUD settings" data-tip="HUD settings">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.56V19.5a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.5 13.4a1.7 1.7 0 00-1.56-1H2.5a2 2 0 110-4h.09A1.7 1.7 0 004.13 7.4a1.7 1.7 0 00-.33-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 008.5 3.04a1.7 1.7 0 001-1.56V1.4a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87V6.5a1.7 1.7 0 001.56 1H19.5a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+      <div class="settings-panel glass-thin" id="settingsPanel">
+        <div class="settings-group">
+          <span class="settings-label">Weather</span>
+          <div class="weather-seg" id="weatherSeg">
+            <button data-weather="clear" class="active">Clear</button>
+            <button data-weather="rain">Rain</button>
+            <button data-weather="fog">Fog</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <span class="settings-label">Ambient mood light</span>
+          <div class="swatches" id="ambientSwatches">
+            <button class="swatch active" data-color="#8B7CFF" style="background:#8B7CFF" aria-label="Violet"></button>
+            <button class="swatch" data-color="#34D399" style="background:#34D399" aria-label="Emerald"></button>
+            <button class="swatch" data-color="#4C8DFF" style="background:#4C8DFF" aria-label="Blue"></button>
+            <button class="swatch" data-color="#C9A467" style="background:#C9A467" aria-label="Gilt"></button>
+            <button class="swatch" data-color="#E5484D" style="background:#E5484D" aria-label="Crimson"></button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <span class="settings-label">Hazard filter</span>
+          <label class="filter-pill"><input type="checkbox" data-severity="critical" checked><span class="dot" style="background:#E5484D"></span>Critical</label>
+          <label class="filter-pill"><input type="checkbox" data-severity="caution" checked><span class="dot" style="background:#F0A93B"></span>Caution</label>
+          <label class="filter-pill"><input type="checkbox" data-severity="safe" checked><span class="dot" style="background:#34D399"></span>Cleared</label>
+        </div>
+      </div>
+  
+      <div class="glass-reflection"></div>
+      <div class="glass-reflection--2"></div>
+      <div class="glass-dust"></div>
+      <div class="scan-lines"></div>
+      <div class="glass-tint"></div>
+      <div class="pillar pillar--l"></div>
+      <div class="pillar pillar--r"></div>
+      <div class="pillar-accent pillar-accent--l"></div>
+      <div class="pillar-accent pillar-accent--r"></div>
+      <div class="edge-distortion"></div>
+      <div class="wiper wiper--l"></div>
+      <div class="wiper wiper--r"></div>
+    </div>
+  
+    <div class="dash-trim">
+      <div class="dash-carbon"></div>
+      <div class="dash-reflection"></div>
+      <div class="dash-brushed"></div>
+      <div class="dash-stitch"></div>
+      <div class="dash-vents"><span></span><span></span><span></span></div>
+      <div class="telemetry">
+        <span class="grp"><span>SYNC <b id="teleSync">100%</b></span><span>ROAD <b>DRY</b></span></span>
+        <span class="grp"><span id="teleTime">22:48:03</span><span>37.878°N 78.129°E</span></span>
+      </div>
+      <div class="cluster" id="cluster" aria-hidden="true">
+        <div class="cluster-glass"></div>
+        <div class="cluster-gauge">
+          <svg class="cluster-gauge-svg" viewBox="0 0 120 120">
+            <circle class="cluster-gauge-track" cx="60" cy="60" r="50"></circle>
+            <line class="cluster-tick major" x1="108.0" y1="60.0" x2="115.0" y2="60.0"></line>
+            <line class="cluster-tick" x1="102.8" y1="81.8" x2="109.0" y2="85.0"></line>
+            <line class="cluster-tick" x1="88.2" y1="98.8" x2="92.3" y2="104.5"></line>
+            <line class="cluster-tick" x1="67.5" y1="107.4" x2="68.6" y2="114.3"></line>
+            <line class="cluster-tick" x1="45.2" y1="105.7" x2="43.0" y2="112.3"></line>
+            <line class="cluster-tick major" x1="26.1" y1="93.9" x2="21.1" y2="98.9"></line>
+            <line class="cluster-tick" x1="14.3" y1="74.8" x2="7.7" y2="77.0"></line>
+            <line class="cluster-tick" x1="12.6" y1="52.5" x2="5.7" y2="51.4"></line>
+            <line class="cluster-tick" x1="21.2" y1="31.8" x2="15.5" y2="27.7"></line>
+            <line class="cluster-tick" x1="38.2" y1="17.2" x2="35.0" y2="11.0"></line>
+            <line class="cluster-tick major" x1="60.0" y1="12.0" x2="60.0" y2="5.0"></line>
+            <circle class="cluster-gauge-fill" id="clusterGaugeFill" cx="60" cy="60" r="50"></circle>
+            <circle class="cluster-gauge-needle" id="clusterGaugeNeedle" r="3.4"></circle>
+          </svg>
+          <div class="cluster-gauge-scale">
+            <span style="left:17.5%;top:82.5%;">0</span>
+            <span style="left:4%;top:50%;">40</span>
+            <span style="left:17.5%;top:17.5%;">80</span>
+            <span style="left:50%;top:4%;">120</span>
+            <span style="left:82.5%;top:17.5%;">160</span>
+            <span style="left:96%;top:50%;">200</span>
+            <span style="left:82.5%;top:82.5%;">240</span>
+          </div>
+          <div class="cluster-speed">
+            <span class="cluster-speed-val" id="clusterSpeed">086</span>
+            <span class="cluster-speed-unit">km/h</span>
+          </div>
+        </div>
+        <div class="cluster-col cluster-col--left">
+          <span class="cluster-label"><b id="clusterBatt">78%</b><small>battery</small></span>
+          <span class="cluster-label"><b id="clusterRange">412 km</b><small>range</small></span>
+        </div>
+        <div class="cluster-col cluster-col--right">
+          <span class="cluster-limit"><b>80</b><small>limit</small></span>
+          <span class="cluster-gear"><b>D</b><small>comfort</small></span>
+        </div>
+        <div class="cluster-indicators">
+          <span class="ci on" data-ind="acc">ACC</span>
+          <span class="ci on" data-ind="lane">LANE</span>
+          <span class="ci on" data-ind="v2x">V2X</span>
+          <span class="ci" id="ciAeb" data-ind="aeb">AEB</span>
+        </div>
+        <div class="cluster-nav">
+          <svg class="cluster-nav-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="cluster-nav-text"><b>240m</b> right · 12.4 km left</span>
+        </div>
+      </div>
+      <div class="hud-wheel" aria-hidden="true">
+        <svg class="hud-wheel-svg" viewBox="0 0 220 220">
+          <defs>
+            <linearGradient id="wheelRimGrad" x1="15%" y1="8%" x2="85%" y2="95%">
+              <stop offset="0%" stop-color="#6b5738"></stop>
+              <stop offset="16%" stop-color="#1c140d"></stop>
+              <stop offset="42%" stop-color="#3d301f"></stop>
+              <stop offset="65%" stop-color="#120e0a"></stop>
+              <stop offset="100%" stop-color="#080605"></stop>
+            </linearGradient>
+            <linearGradient id="wheelSpokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0a0b0d"></stop>
+              <stop offset="45%" stop-color="#33363f"></stop>
+              <stop offset="50%" stop-color="#484c58"></stop>
+              <stop offset="55%" stop-color="#33363f"></stop>
+              <stop offset="100%" stop-color="#0a0b0d"></stop>
+            </linearGradient>
+            <radialGradient id="wheelHubGrad" cx="38%" cy="32%" r="75%">
+              <stop offset="0%" stop-color="#33363f"></stop>
+              <stop offset="100%" stop-color="#0a0b0d"></stop>
+            </radialGradient>
+            <radialGradient id="wheelBadgeGrad" cx="38%" cy="32%" r="75%">
+              <stop offset="0%" stop-color="#f0dcae"></stop>
+              <stop offset="100%" stop-color="var(--gilt)"></stop>
+            </radialGradient>
+            <filter id="wheelBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"></feGaussianBlur></filter>
+          </defs>
+
+          <!-- rim: a real ring via stroke, lit like a wrapped tube -->
+          <circle cx="110" cy="110" r="97" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"></circle>
+          <circle cx="110" cy="110" r="82" fill="none" stroke="url(#wheelRimGrad)" stroke-width="26"></circle>
+          <circle cx="110" cy="110" r="95.5" fill="none" stroke="#000" stroke-width="1.4" opacity=".5"></circle>
+          <circle cx="110" cy="110" r="68.5" fill="none" stroke="#000" stroke-width="1.4" opacity=".6"></circle>
+          <circle cx="110" cy="110" r="67" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"></circle>
+          <!-- leather stitching around the rim's centerline -->
+          <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(230,214,190,.28)" stroke-width="1" stroke-dasharray="2 6.2"></circle>
+          <!-- specular highlight, upper-left, where cabin ambient light catches it -->
+          <ellipse cx="70" cy="52" rx="26" ry="8" fill="rgba(255,255,255,.16)" transform="rotate(-32 70 52)" filter="url(#wheelBlur)"></ellipse>
+
+          <!-- spokes -->
+          <g>
+            <rect x="103" y="41" width="14" height="33" rx="4" fill="url(#wheelSpokeGrad)"></rect>
+            <rect x="103" y="41" width="14" height="33" rx="4" fill="url(#wheelSpokeGrad)" transform="rotate(-124 110 110)"></rect>
+            <rect x="103" y="41" width="14" height="33" rx="4" fill="url(#wheelSpokeGrad)" transform="rotate(124 110 110)"></rect>
+          </g>
+
+          <!-- hub -->
+          <circle cx="110" cy="110" r="36" fill="url(#wheelHubGrad)" stroke="#000" stroke-width="1"></circle>
+          <circle cx="110" cy="110" r="29" fill="none" stroke="var(--gilt)" stroke-width="1.2" opacity=".45"></circle>
+          <circle cx="110" cy="110" r="13" fill="url(#wheelBadgeGrad)"></circle>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  </div>
+</section>
+
+<!-- ================= STAT CARDS ================= -->
+<section class="stats-strip" aria-label="Key statistics">
+  <div class="stat-card glass" data-tone="success">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="stat-body">
+      <span class="stat-label">Road Health Index</span>
+      <span class="stat-value" data-count="94" data-suffix="%">0%</span>
+      <span class="stat-tag stat-tag--success">Very Good</span>
+    </div>
+    <svg class="stat-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,22 15,20 30,24 45,14 60,17 75,8 90,10 100,4" /></svg>
+  </div>
+
+  <div class="stat-card glass" data-tone="danger">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div class="stat-body">
+      <span class="stat-label">Active Hazards</span>
+      <span class="stat-value" data-count="18">0</span>
+      <span class="stat-tag stat-tag--danger">+3 New Today</span>
+    </div>
+    <svg class="stat-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,10 15,14 30,9 45,18 60,15 75,22 90,19 100,25" /></svg>
+  </div>
+
+  <div class="stat-card glass" data-tone="primary">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 7l-5 5-3-3M3 12l3-3 2 2-5 5-2-2 2-2z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 4l6 6M4 14l6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="stat-body">
+      <span class="stat-label">Repairs Completed Today</span>
+      <span class="stat-value" data-count="42">0</span>
+      <span class="stat-tag stat-tag--primary">+12 vs Yesterday</span>
+    </div>
+    <svg class="stat-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,24 15,18 30,20 45,10 60,13 75,6 90,9 100,2" /></svg>
+  </div>
+
+  <div class="stat-card glass" data-tone="secondary">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="stat-body">
+      <span class="stat-label">Avg. Response Time</span>
+      <span class="stat-value" data-count="3.2" data-decimal="1" data-suffix=" hrs">0 hrs</span>
+      <span class="stat-tag stat-tag--secondary">Good</span>
+    </div>
+    <svg class="stat-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,8 15,12 30,10 45,16 60,14 75,18 90,15 100,17" /></svg>
+  </div>
+</section>
+
+<!-- ================= MAIN DASHBOARD GRID ================= -->
+<section class="dashboard-grid" id="complaints">
+
+  <!-- LEFT COLUMN -->
+  <div class="panel glass" id="report">
+    <div class="panel-head">
+      <h2>Recent Complaints</h2>
+      <a href="#" class="panel-link">View All<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="complaint-list">
+
+      <article class="complaint-item">
+        <div class="ci-icon ci-icon--danger">
+          <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="ci-body">
+          <span class="ci-title">Large Pothole <span class="ci-id">#CMP-2481</span></span>
+          <span class="ci-loc">Near Main Gate · reported by S. Ravi</span>
+        </div>
+        <div class="ci-meta">
+          <span class="ci-time">10:35 PM</span>
+          <span class="badge badge--danger">New</span>
+        </div>
+      </article>
+
+      <article class="complaint-item">
+        <div class="ci-icon ci-icon--warning">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11.2V16h6v-1.8A6 6 0 0012 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="ci-body">
+          <span class="ci-title">Streetlight Not Working <span class="ci-id">#CMP-2479</span></span>
+          <span class="ci-loc">SJT Road · reported by Anon. Student</span>
+        </div>
+        <div class="ci-meta">
+          <span class="ci-time">10:20 PM</span>
+          <span class="badge badge--warning">In Progress</span>
+        </div>
+      </article>
+
+      <article class="complaint-item">
+        <div class="ci-icon ci-icon--info">
+          <svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 11-12 0c0-4 6-11 6-11z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="ci-body">
+          <span class="ci-title">Water Logging <span class="ci-id">#CMP-2476</span></span>
+          <span class="ci-loc">Golf Course Road · reported by D. Menon</span>
+        </div>
+        <div class="ci-meta">
+          <span class="ci-time">09:58 PM</span>
+          <span class="badge badge--info">Assigned</span>
+        </div>
+      </article>
+
+      <article class="complaint-item">
+        <div class="ci-icon ci-icon--success">
+          <svg viewBox="0 0 24 24"><path d="M12 2l4 6h-2l3 5h-2l3 5H6l3-5H7l3-5H8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M12 22v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="ci-body">
+          <span class="ci-title">Tree Fallen <span class="ci-id">#CMP-2471</span></span>
+          <span class="ci-loc">Hostel Zone · Block 3</span>
+        </div>
+        <div class="ci-meta">
+          <span class="ci-time">09:40 PM</span>
+          <span class="badge badge--success">Resolved</span>
+        </div>
+      </article>
+
+      <article class="complaint-item">
+        <div class="ci-icon ci-icon--muted">
+          <svg viewBox="0 0 24 24"><path d="M4 4h13l3 4-3 4H4V4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M6 12v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="ci-body">
+          <span class="ci-title">Broken Signboard <span class="ci-id">#CMP-2468</span></span>
+          <span class="ci-loc">Sports Complex Road</span>
+        </div>
+        <div class="ci-meta">
+          <span class="ci-time">09:15 PM</span>
+          <span class="badge badge--muted">New</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- CENTER COLUMN -->
+  <div class="panel glass panel--map" id="map">
+    <div class="panel-head">
+      <h2>Live Campus Road Map</h2>
+      <a href="#" class="panel-link">Full Map<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="campus-map">
+      <div class="map-scan"></div>
+      <svg class="map-roads" viewBox="0 0 600 460" preserveAspectRatio="none">
+        <path d="M40 380 L560 380" class="road-path"/>
+        <path d="M300 40 L300 440" class="road-path"/>
+        <path d="M300 160 L520 160" class="road-path"/>
+        <path d="M120 160 L300 160" class="road-path"/>
+        <path d="M120 40 L120 380" class="road-path"/>
+        <path d="M460 40 L460 380" class="road-path"/>
+      </svg>
+      <span class="map-label" style="left:14%; top:6%;">Main Gate</span>
+      <span class="map-label" style="left:14%; top:38%;">SJT Road</span>
+      <span class="map-label" style="left:47%; top:6%;">Library</span>
+      <span class="map-label" style="left:74%; top:6%;">Academic Block</span>
+      <span class="map-label" style="left:14%; top:70%;">Hostel Zone</span>
+      <span class="map-label" style="left:66%; top:44%;">Sports Arena</span>
+      <span class="map-label" style="left:78%; top:80%;">Golf Course Road</span>
+
+      <button class="map-pin map-pin--danger" style="left:20%; top:22%;" title="Pothole — Main Gate">
+        <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--success" style="left:50%; top:22%;" title="Fallen Tree — near Library">
+        <svg viewBox="0 0 24 24"><path d="M12 2l4 6h-2l3 5h-2l3 5H6l3-5H7l3-5H8z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--danger" style="left:76%; top:22%;" title="Pothole — Academic Block">
+        <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--warning" style="left:33%; top:38%;" title="Streetlight Fault — SJT Road">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11.2V16h6v-1.8A6 6 0 0012 3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--info" style="left:76%; top:52%;" title="Water Logging — Sports Arena">
+        <svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 11-12 0c0-4 6-11 6-11z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--success" style="left:20%; top:68%;" title="Fallen Tree — Hostel Zone">
+        <svg viewBox="0 0 24 24"><path d="M12 2l4 6h-2l3 5h-2l3 5H6l3-5H7l3-5H8z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--warning" style="left:52%; top:68%;" title="Streetlight Fault — Hostel Zone">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11.2V16h6v-1.8A6 6 0 0012 3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="map-pin map-pin--info" style="left:78%; top:82%;" title="Water Logging — Golf Course Road">
+        <svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 11-12 0c0-4 6-11 6-11z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="map-legend">
+      <span><i class="dot dot--danger"></i>Pothole</span>
+      <span><i class="dot dot--warning"></i>Streetlight</span>
+      <span><i class="dot dot--info"></i>Water Logging</span>
+      <span><i class="dot dot--success"></i>Fallen Tree</span>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="panel glass" id="analytics">
+    <div class="panel-head">
+      <h2>Complaint Categories</h2>
+      <select class="panel-select">
+        <option>This Month</option>
+        <option>This Week</option>
+        <option>This Year</option>
+      </select>
+    </div>
+    <div class="donut-wrap">
+      <svg class="donut" viewBox="0 0 220 220">
+        <circle class="donut-track" cx="110" cy="110" r="86" />
+        <circle class="donut-seg" data-pct="45" cx="110" cy="110" r="86" style="stroke:#FF5D6C;" />
+        <circle class="donut-seg" data-pct="20" cx="110" cy="110" r="86" style="stroke:#FFB020;" />
+        <circle class="donut-seg" data-pct="15" cx="110" cy="110" r="86" style="stroke:#4C8DFF;" />
+        <circle class="donut-seg" data-pct="10" cx="110" cy="110" r="86" style="stroke:#2DD9C6;" />
+        <circle class="donut-seg" data-pct="10" cx="110" cy="110" r="86" style="stroke:#8B7CFF;" />
+      </svg>
+      <div class="donut-center">
+        <span class="donut-total" data-count="248">0</span>
+        <span class="donut-total-label">Total Filed</span>
+      </div>
+    </div>
+    <ul class="legend">
+      <li><span class="legend-dot" style="background:#FF5D6C"></span>Potholes<b>45%</b></li>
+      <li><span class="legend-dot" style="background:#FFB020"></span>Street Light Fault<b>20%</b></li>
+      <li><span class="legend-dot" style="background:#4C8DFF"></span>Water Logging<b>15%</b></li>
+      <li><span class="legend-dot" style="background:#2DD9C6"></span>Fallen Trees<b>10%</b></li>
+      <li><span class="legend-dot" style="background:#8B7CFF"></span>Others<b>10%</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= LOWER DASHBOARD ================= -->
+<section class="lower-grid" id="departments">
+
+  <div class="panel glass">
+    <div class="panel-head">
+      <h2>Department Performance</h2>
+      <a href="#" class="panel-link">View All<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="dept-list">
+      <div class="dept-row">
+        <div class="dept-icon" style="--tone:#2DD9C6">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 010 1.4l-1 1-2.4-2.4 1-1a1 1 0 011.4 0l1 1z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M11.3 7.3L4 14.6V19h4.4l7.3-7.3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="dept-info">
+          <span class="dept-name">Maintenance Dept.</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="92" style="--tone:#2DD9C6"></div></div>
+        </div>
+        <span class="dept-pct">92%</span>
+      </div>
+
+      <div class="dept-row">
+        <div class="dept-icon" style="--tone:#FFB020">
+          <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="dept-info">
+          <span class="dept-name">Electrical Dept.</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="78" style="--tone:#FFB020"></div></div>
+        </div>
+        <span class="dept-pct">78%</span>
+      </div>
+
+      <div class="dept-row">
+        <div class="dept-icon" style="--tone:#4C8DFF">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="dept-info">
+          <span class="dept-name">Campus Security</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="70" style="--tone:#4C8DFF"></div></div>
+        </div>
+        <span class="dept-pct">70%</span>
+      </div>
+
+      <div class="dept-row">
+        <div class="dept-icon" style="--tone:#8FDD4B">
+          <svg viewBox="0 0 24 24"><path d="M12 2l4 6h-2l3 5h-2l3 5H6l3-5H7l3-5H8z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="dept-info">
+          <span class="dept-name">Horticulture Dept.</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="63" style="--tone:#8FDD4B"></div></div>
+        </div>
+        <span class="dept-pct">63%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel glass" id="officers">
+    <div class="panel-head">
+      <h2>Officer Performance</h2>
+      <a href="#" class="panel-link">View All<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="officer-list">
+      <div class="officer-row">
+        <div class="officer-avatar" style="--tone:#2DD9C6">RK</div>
+        <div class="officer-info">
+          <span class="officer-name">R. Kumar</span>
+          <span class="officer-dept">Maintenance Dept.</span>
+        </div>
+        <div class="officer-stat">
+          <span class="officer-num">31</span>
+          <span class="officer-unit">resolved</span>
+        </div>
+        <div class="officer-rating" title="4.9 / 5 rating">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20.2l1.4-6.5L2.5 9.2l6.6-.7L12 2.5z" fill="currentColor"/></svg>
+          4.9
+        </div>
+      </div>
+      <div class="officer-row">
+        <div class="officer-avatar" style="--tone:#FFB020">PS</div>
+        <div class="officer-info">
+          <span class="officer-name">P. Singh</span>
+          <span class="officer-dept">Electrical Dept.</span>
+        </div>
+        <div class="officer-stat">
+          <span class="officer-num">24</span>
+          <span class="officer-unit">resolved</span>
+        </div>
+        <div class="officer-rating" title="4.7 / 5 rating">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20.2l1.4-6.5L2.5 9.2l6.6-.7L12 2.5z" fill="currentColor"/></svg>
+          4.7
+        </div>
+      </div>
+      <div class="officer-row">
+        <div class="officer-avatar" style="--tone:#4C8DFF">MI</div>
+        <div class="officer-info">
+          <span class="officer-name">M. Iyer</span>
+          <span class="officer-dept">Campus Security</span>
+        </div>
+        <div class="officer-stat">
+          <span class="officer-num">19</span>
+          <span class="officer-unit">resolved</span>
+        </div>
+        <div class="officer-rating" title="4.6 / 5 rating">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20.2l1.4-6.5L2.5 9.2l6.6-.7L12 2.5z" fill="currentColor"/></svg>
+          4.6
+        </div>
+      </div>
+      <div class="officer-row">
+        <div class="officer-avatar" style="--tone:#8FDD4B">AN</div>
+        <div class="officer-info">
+          <span class="officer-name">A. Nair</span>
+          <span class="officer-dept">Horticulture Dept.</span>
+        </div>
+        <div class="officer-stat">
+          <span class="officer-num">15</span>
+          <span class="officer-unit">resolved</span>
+        </div>
+        <div class="officer-rating" title="4.4 / 5 rating">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20.2l1.4-6.5L2.5 9.2l6.6-.7L12 2.5z" fill="currentColor"/></svg>
+          4.4
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel glass">
+    <div class="panel-head">
+      <h2>Repair History</h2>
+      <a href="#" class="panel-link">View All<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-body">
+          <span class="timeline-title">Pothole Fixed</span>
+          <span class="timeline-sub">Near Admin Block · Officer R. Kumar · 45 min</span>
+          <span class="timeline-time">Today, 08:45 AM</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-body">
+          <span class="timeline-title">Streetlight Repaired</span>
+          <span class="timeline-sub">SJT Road · Officer P. Singh · 30 min</span>
+          <span class="timeline-time">Today, 07:30 AM</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-body">
+          <span class="timeline-title">Water Drains Cleared</span>
+          <span class="timeline-sub">C-DAC Road · Officer M. Iyer · 1.2 hrs</span>
+          <span class="timeline-time">Today, 06:20 AM</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-body">
+          <span class="timeline-title">Signboard Replaced</span>
+          <span class="timeline-sub">Sports Complex Road · Officer A. Nair · 20 min</span>
+          <span class="timeline-time">Yesterday, 05:10 PM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel glass">
+    <div class="panel-head">
+      <h2>Alerts &amp; Announcements</h2>
+    </div>
+    <div class="alerts-list">
+      <div class="alert-item alert-item--danger">
+        <div class="alert-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="alert-body">
+          <span class="alert-title">Heavy rain expected in next 24 hrs</span>
+          <span class="alert-sub">Please drive carefully and report any hazards.</span>
+          <span class="alert-time">23 May 2025, 09:00 PM</span>
+        </div>
+      </div>
+      <div class="alert-item alert-item--info">
+        <div class="alert-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a7 7 0 0114 0c0 5.5-7 10-7 10z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 8v3M12 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="alert-body">
+          <span class="alert-title">Road closed near Main Gate</span>
+          <span class="alert-sub">Diversion via SJT Road until repairs complete.</span>
+          <span class="alert-time">22 May 2025, 06:30 PM</span>
+        </div>
+      </div>
+      <div class="alert-item alert-item--warning">
+        <div class="alert-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2l4 6h-2l3 5h-2l3 5H6l3-5H7l3-5H8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="alert-body">
+          <span class="alert-title">Tree trimming drive scheduled</span>
+          <span class="alert-sub">Horticulture Dept. · Campus-wide, 25 May 2025.</span>
+          <span class="alert-time">22 May 2025, 05:15 PM</span>
+        </div>
+      </div>
+      <div class="alert-item alert-item--muted">
+        <div class="alert-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 2v3M15 2v3M4 8h16M6 5h12a1 1 0 011 1v13a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="alert-body">
+          <span class="alert-title">Construction work near SMV Block</span>
+          <span class="alert-sub">Expect minor delays on the ring road.</span>
+          <span class="alert-time">21 May 2025, 11:00 AM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+</div><!-- /view-dashboard -->
+
+<div id="view-report-hazard" class="app-view">
+
+<!-- ================= REPORT HAZARD (merged, no longer a separate file) ================= -->
+<section class="dashboard-grid" id="report-hazard" style="grid-template-columns: 1fr;">
+  <div class="panel glass rh-panel">
+    <div class="panel-head">
+      <h2>Report a Road Hazard</h2>
+      <span class="rh-subtext">Every report reaches the right department instantly.</span>
+    </div>
+
+    <form class="rh-form" id="rhForm">
+      <div class="rh-section">
+        <h3 class="rh-step">1. Hazard Type</h3>
+        <div class="rh-type-grid">
+          <button type="button" class="rh-type-card active" data-type="Pothole">
+            <span class="rh-check">&#10003;</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2c2.6 0 5.3 1.1 6.6 3.2 1.2 1.9 1 4-.6 5.6 1.4 1.4 1.5 3.6-.1 5.1-1.8 1.7-4.5 2.2-6.9 1.3-2.4-.9-4.4-2.7-5-5.1-.5-2.3.6-4.7 2.6-6.4 1.1-1 2.1-1.7 3.4-2.7Z"/></svg>
+            <span>Pothole</span>
+          </button>
+          <button type="button" class="rh-type-card" data-type="Street Light Fault">
+            <span class="rh-check">&#10003;</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="12" y1="21" x2="12" y2="11"/><path d="M8.3 11a3.7 3.7 0 017.4 0Z"/><line x1="6" y1="4" x2="18" y2="16"/></svg>
+            <span>Street Light</span>
+          </button>
+          <button type="button" class="rh-type-card" data-type="Waterlogging">
+            <span class="rh-check">&#10003;</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 9c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg>
+            <span>Waterlogging</span>
+          </button>
+          <button type="button" class="rh-type-card" data-type="Fallen Tree">
+            <span class="rh-check">&#10003;</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="3.5" y1="19.5" x2="14" y2="9"/><circle cx="17.5" cy="6.5" r="4"/></svg>
+            <span>Fallen Tree</span>
+          </button>
+          <button type="button" class="rh-type-card" data-type="Other">
+            <span class="rh-check">&#10003;</span>
+            <span class="rh-dots"><i></i><i></i><i></i></span>
+            <span>Other</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rh-grid-2">
+        <div class="rh-section">
+          <h3 class="rh-step">2. Location</h3>
+          <div class="rh-location-row">
+            <button type="button" class="rh-btn-location" id="rhLocateBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21c-4-4-7-7.8-7-11.5A7 7 0 0119 9.5C19 13.2 16 17 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+              <span><b>Use Current Location</b><small id="rhCoords">Click to detect your location</small></span>
+            </button>
+          </div>
+          <label class="rh-label">Search Location</label>
+          <input type="text" class="rh-input" id="rhSearchLocation" placeholder="Enter area, street, landmark…">
+        </div>
+        <div class="rh-section">
+          <h3 class="rh-step">3. Description</h3>
+          <div class="rh-textarea-wrap">
+            <textarea class="rh-textarea" id="rhDescription" maxlength="500" placeholder="Provide details about the hazard…"></textarea>
+            <span class="rh-char-count" id="rhCharCount">0 / 500</span>
+          </div>
+        </div>
+        <div class="rh-section">
+          <h3 class="rh-step">Photo <small style="font-weight:400;color:var(--text-dim);">(optional)</small></h3>
+          <input type="file" class="rh-input" id="rhImage" accept="image/png,image/jpeg,image/webp,image/gif">
+          <small id="rhImageName" style="display:block;margin-top:6px;color:var(--text-dim);font-size:12px;"></small>
+        </div>
+      </div>
+
+      <div class="rh-section">
+        <h3 class="rh-step">4. Priority Level</h3>
+        <div class="rh-priority-row">
+          <button type="button" class="rh-priority-pill" data-priority="Low">
+            <span class="rh-check">&#10003;</span>
+            <span class="rh-dot rh-dot--green"></span> Low <small>Minor issue</small>
+          </button>
+          <button type="button" class="rh-priority-pill" data-priority="Medium">
+            <span class="rh-check">&#10003;</span>
+            <span class="rh-dot rh-dot--amber"></span> Medium <small>Moderate issue</small>
+          </button>
+          <button type="button" class="rh-priority-pill active" data-priority="High">
+            <span class="rh-check">&#10003;</span>
+            <span class="rh-dot rh-dot--red"></span> High <small>Critical issue</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="rh-actions">
+        <button type="submit" class="btn-submit">
+          <span>Submit Report</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="rh-btn-clear" id="rhClearBtn">Clear Form</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+</div><!-- /view-report-hazard -->
+
+<div id="view-my-reports" class="app-view">
+
+<!-- ================= MY REPORTS ================= -->
+<section class="stats-strip reports-stats">
+  <div class="stat-card glass fade-in-up" data-tone="secondary">
+    <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div class="stat-body"><span class="stat-label">Total Reports</span><span class="stat-value" id="mrStatTotal">0</span></div>
+  </div>
+  <div class="stat-card glass fade-in-up" data-tone="primary">
+    <div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="stat-body"><span class="stat-label">In Progress</span><span class="stat-value" id="mrStatProgress">0</span></div>
+  </div>
+  <div class="stat-card glass fade-in-up" data-tone="success">
+    <div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 12.3l2.8 2.8L16 9.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="stat-body"><span class="stat-label">Resolved</span><span class="stat-value" id="mrStatResolved">0</span></div>
+  </div>
+  <div class="stat-card glass fade-in-up" data-tone="danger">
+    <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div class="stat-body"><span class="stat-label">New</span><span class="stat-value" id="mrStatNew">0</span></div>
+  </div>
+</section>
+
+<section class="dashboard-grid">
+
+  <!-- LEFT: chronological timeline -->
+  <div class="panel glass fade-in-up reports-timeline">
+    <div class="panel-head"><h2>Report Timeline</h2></div>
+    <div class="timeline" id="myReportsTimeline"><!-- populated by script.js --></div>
+  </div>
+
+  <!-- CENTER: report list -->
+  <div class="panel glass fade-in-up">
+    <div class="panel-head">
+      <h2>My Reports</h2>
+      <span class="rh-subtext">Hazards you've personally reported</span>
+    </div>
+    <div class="complaint-list" id="myReportsList"><!-- populated by script.js --></div>
+  </div>
+
+  <!-- RIGHT: selected report detail -->
+  <div class="panel glass fade-in-up" id="myReportsDetail"><!-- populated by script.js --></div>
+
+</section>
+
+</div><!-- /view-my-reports -->
+
+<div id="view-settings" class="app-view">
+
+<!-- ================= SETTINGS ================= -->
+<section class="dashboard-grid" id="settings" style="grid-template-columns: 1fr;">
+  <div class="panel glass">
+    <div class="panel-head">
+      <h2>Settings</h2>
+      <span class="rh-subtext">Account &amp; notification preferences</span>
+    </div>
+    <div class="rh-settings-grid">
+      <div class="rh-setting-row">
+        <div><b>Appearance</b><small>Switch between light and dark drive mode</small></div>
+        <button type="button" class="rh-toggle-link" data-settings-action="theme">Toggle theme</button>
+      </div>
+      <div class="rh-setting-row">
+        <div><b>Email Notifications</b><small>Get notified when your reports are updated</small></div>
+        <label class="rh-switch"><input type="checkbox" id="settingsEmailToggle" checked><span class="rh-switch-track"></span></label>
+      </div>
+      <div class="rh-setting-row">
+        <div><b>SMS Alerts</b><small>Receive critical hazard alerts via SMS</small></div>
+        <label class="rh-switch"><input type="checkbox" id="settingsSmsToggle"><span class="rh-switch-track"></span></label>
+      </div>
+      <div class="rh-setting-row">
+        <div><b>Account</b><small>Admin User · Super Admin</small></div>
+        <button type="button" class="rh-toggle-link" data-settings-action="logout">Log out</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /view-settings -->
+
+<div id="view-management" class="app-view">
+<div class="mgmt-imported">
+
+<div class="mgmt-pane active" id="mgmtPaneOverview">
+<!-- ================= OVERVIEW: department network hub ================= -->
+    <div class="grid">
+
+      <!-- ===== LEFT: HUB + KPI ===== -->
+      <div>
+        <div class="mgmt-panel hub-card">
+          <div class="hub-stage" id="hubStage">
+            <svg class="hub-svg" viewBox="0 0 760 570" preserveAspectRatio="xMidYMid meet">
+              <circle cx="380" cy="285" r="95" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="3 5"/>
+              <circle cx="380" cy="285" r="150" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="3 6"/>
+              <circle cx="380" cy="285" r="205" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" stroke-dasharray="3 7"/>
+              <path id="line1" d="M380,200 L380,57" stroke="var(--red)"/>
+              <path id="line2" d="M456.1,246.9 L630.8,159.6" stroke="var(--orange)"/>
+              <path id="line3" d="M458.7,317 L646,393.3" stroke="var(--teal)"/>
+              <path id="line4" d="M380,370 L380,513" stroke="var(--green)"/>
+              <path id="line5" d="M301.3,317 L114,393.3" stroke="var(--purple)"/>
+              <path id="line6" d="M303.9,246.9 L129.2,159.6" stroke="var(--cyan)"/>
+            </svg>
+
+            <div class="core">
+              <div class="core-ring"></div>
+              <div class="core-ring r2"></div>
+              <div class="core-hex">
+                <div class="l1">ROAD</div>
+                <div class="l2">GUARDIAN</div>
+                <div class="l3">COMMAND</div>
+              </div>
+            </div>
+
+            <!-- nodes -->
+            <div class="node n1" data-dept="road">
+              <div class="node-card brd-red" data-line="line1" data-color="red">
+                <div class="node-top">
+                  <div class="node-icon bg-red c-red"><svg class="icon"><use href="#i-cone"/></svg></div>
+                  <div class="node-name">ROAD<br>MAINTENANCE</div>
+                </div>
+                <div class="node-count-row"><span class="node-count c-red">18</span><span class="node-count-label">Active Tasks</span></div>
+                <svg class="icon node-arrow"><use href="#i-arrow"/></svg>
+              </div>
+            </div>
+
+            <div class="node n2" data-dept="electrical">
+              <div class="node-card brd-orange" data-line="line2" data-color="orange">
+                <div class="node-top">
+                  <div class="node-icon bg-orange c-orange"><svg class="icon"><use href="#i-bolt"/></svg></div>
+                  <div class="node-name">ELECTRICAL<br>SERVICES</div>
+                </div>
+                <div class="node-count-row"><span class="node-count c-orange">8</span><span class="node-count-label">Active Tasks</span></div>
+                <svg class="icon node-arrow"><use href="#i-arrow"/></svg>
+              </div>
+            </div>
+
+            <div class="node n3" data-dept="traffic">
+              <div class="node-card brd-teal" data-line="line3" data-color="teal">
+                <div class="node-top">
+                  <div class="node-icon bg-teal c-teal"><svg class="icon"><use href="#i-shield"/></svg></div>
+                  <div class="node-name">TRAFFIC<br>SAFETY</div>
+                </div>
+                <div class="node-count-row"><span class="node-count c-teal">6</span><span class="node-count-label">Active Tasks</span></div>
+                <svg class="icon node-arrow"><use href="#i-arrow"/></svg>
+              </div>
+            </div>
+
+            <div class="node n4" data-dept="pr">
+              <div class="node-card brd-green" data-line="line4" data-color="green">
+                <div class="node-top">
+                  <div class="node-icon bg-green c-green"><svg class="icon"><use href="#i-users"/></svg></div>
+                  <div class="node-name">PUBLIC<br>RELATIONS</div>
+                </div>
+                <div class="node-count-row"><span class="node-count c-green">12</span><span class="node-count-label">Active Tasks</span></div>
+                <svg class="icon node-arrow"><use href="#i-arrow"/></svg>
+              </div>
+            </div>
+
+            <div class="node n5" data-dept="tree">
+              <div class="node-card brd-purple" data-line="line5" data-color="purple">
+                <div class="node-top">
+                  <div class="node-icon bg-purple c-purple"><svg class="icon"><use href="#i-tree"/></svg></div>
+                  <div class="node-name">TREE<br>MANAGEMENT</div>
+                </div>
+                <div class="node-count-row"><span class="node-count c-purple">5</span><span class="node-count-label">Active Tasks</span></div>
+                <svg class="icon node-arrow"><use href="#i-arrow"/></svg>
+              </div>
+            </div>
+
+            <div class="node n6" data-dept="drainage">
+              <div class="node-card brd-cyan" data-line="line6" data-color="cyan">
+                <div class="node-top">
+                  <div class="node-icon bg-cyan c-cyan"><svg class="icon"><use href="#i-drop"/></svg></div>
+                  <div class="node-name">DRAINAGE<br>MANAGEMENT</div>
+                </div>
+                <div class="node-count-row"><span class="node-count c-cyan">7</span><span class="node-count-label">Active Tasks</span></div>
+                <svg class="icon node-arrow"><use href="#i-arrow"/></svg>
+              </div>
+            </div>
+
+            <div class="junction-dot" style="left:50%;top:26.9%;background:var(--red);color:var(--red);"></div>
+            <div class="junction-dot" style="left:68.15%;top:37.9%;background:var(--orange);color:var(--orange);"></div>
+            <div class="junction-dot" style="left:69.25%;top:60.45%;background:var(--teal);color:var(--teal);"></div>
+            <div class="junction-dot" style="left:50%;top:73.1%;background:var(--green);color:var(--green);"></div>
+            <div class="junction-dot" style="left:30.75%;top:60.45%;background:var(--purple);color:var(--purple);"></div>
+            <div class="junction-dot" style="left:31.85%;top:37.9%;background:var(--cyan);color:var(--cyan);"></div>
+
+            <div class="tooltip" id="tooltip">
+              <div class="tt-title" id="ttTitle">DEPARTMENT</div>
+              <div class="tt-row"><span>Active Complaints</span><span id="ttComplaints">—</span></div>
+              <div class="tt-row"><span>Assigned Officers</span><span id="ttOfficers">—</span></div>
+              <div class="tt-row"><span>Completion Rate</span><span id="ttCompletion">—</span></div>
+              <div class="tt-row"><span>Avg. Response</span><span id="ttResponse">—</span></div>
+            </div>
+          </div>
+
+          <!-- fallback stacked list for small screens -->
+          <div class="hub-fallback" id="hubFallback"></div>
+        </div>
+
+        <!-- KPI STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-ring-sm" style="border-color:var(--red)"><svg class="icon c-red"><use href="#i-target"/></svg></div></div>
+            <div class="kpi-val">72%</div>
+            <div class="kpi-label">Task Completion</div>
+            <div class="kpi-trend up"><svg class="icon" style="width:11px;height:11px"><use href="#i-arrow"/></svg>+12% vs last week</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-ring-sm" style="border-color:var(--orange)"><svg class="icon c-orange"><use href="#i-clock"/></svg></div></div>
+            <div class="kpi-val">2.8<span style="font-size:13px">hrs</span></div>
+            <div class="kpi-label">Avg. Response Time</div>
+            <div class="kpi-trend down"><svg class="icon" style="width:11px;height:11px;transform:rotate(90deg)"><use href="#i-arrow"/></svg>-18% vs last week</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-ring-sm" style="border-color:var(--cyan)"><svg class="icon c-cyan"><use href="#i-user"/></svg></div></div>
+            <div class="kpi-val">96%</div>
+            <div class="kpi-label">Officer Availability</div>
+            <div class="kpi-trend up"><svg class="icon" style="width:11px;height:11px"><use href="#i-arrow"/></svg>+5% vs last week</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-ring-sm" style="border-color:var(--purple)"><svg class="icon c-purple"><use href="#i-check"/></svg></div></div>
+            <div class="kpi-val">124</div>
+            <div class="kpi-label">Tasks Completed</div>
+            <div class="kpi-trend up"><svg class="icon" style="width:11px;height:11px"><use href="#i-arrow"/></svg>+9 this week</div>
+          </div>
+          <div class="kpi-card warn">
+            <div class="kpi-top"><div class="kpi-ring-sm"><svg class="icon" style="stroke:var(--amber)"><use href="#i-alert"/></svg></div></div>
+            <div class="kpi-val">14</div>
+            <div class="kpi-label">Overdue Tasks</div>
+            <div class="kpi-trend" style="color:var(--amber)">Requires attention</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RIGHT COLUMN ===== -->
+      <div class="right-col">
+
+        <div class="mgmt-panel flow-panel">
+          <div class="mgmt-panel-head"><span class="h">ACTIVE TASK FLOW</span><span class="dropdown-mini">This Month <svg class="icon" style="width:12px;height:12px"><use href="#i-chev"/></svg></span></div>
+
+          <div class="flowviz" id="flowviz">
+            <svg class="flow-svg" viewBox="0 0 360 460" preserveAspectRatio="xMidYMid meet">
+              <path class="fglow" d="M200,38 C275,38 235,230 245,230" stroke="var(--red)"/>
+              <path class="fcore" d="M200,38 C275,38 235,230 245,230" stroke="var(--red)"/>
+              <path class="fglow" d="M200,115 C275,115 235,230 245,230" stroke="var(--cyan)"/>
+              <path class="fcore" d="M200,115 C275,115 235,230 245,230" stroke="var(--cyan)"/>
+              <path class="fglow" d="M200,192 C275,192 235,230 245,230" stroke="var(--orange)"/>
+              <path class="fcore" d="M200,192 C275,192 235,230 245,230" stroke="var(--orange)"/>
+              <path class="fglow" d="M200,268 C275,268 235,230 245,230" stroke="var(--purple)"/>
+              <path class="fcore" d="M200,268 C275,268 235,230 245,230" stroke="var(--purple)"/>
+              <path class="fglow" d="M200,345 C275,345 235,230 245,230" stroke="var(--teal)"/>
+              <path class="fcore" d="M200,345 C275,345 235,230 245,230" stroke="var(--teal)"/>
+              <path class="fglow" d="M200,422 C275,422 235,230 245,230" stroke="var(--green)"/>
+              <path class="fcore" d="M200,422 C275,422 235,230 245,230" stroke="var(--green)"/>
+              <circle cx="300" cy="230" r="58" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2 5"/>
+            </svg>
+
+            <div class="flow-rows">
+              <div class="frow"><div class="ficon c-red"><svg class="icon"><use href="#i-cone"/></svg></div><div class="ftext"><span class="fcode c-red">RMD</span><span class="fname">ROAD<br>MAINTENANCE</span></div><span class="fnum c-red">18</span><span class="fdot" style="background:var(--red)"></span></div>
+              <div class="frow"><div class="ficon c-cyan"><svg class="icon"><use href="#i-drop"/></svg></div><div class="ftext"><span class="fcode c-cyan">DMD</span><span class="fname">DRAINAGE<br>MANAGEMENT</span></div><span class="fnum c-cyan">7</span><span class="fdot" style="background:var(--cyan)"></span></div>
+              <div class="frow"><div class="ficon c-orange"><svg class="icon"><use href="#i-bolt"/></svg></div><div class="ftext"><span class="fcode c-orange">ELS</span><span class="fname">ELECTRICAL<br>SERVICES</span></div><span class="fnum c-orange">8</span><span class="fdot" style="background:var(--orange)"></span></div>
+              <div class="frow"><div class="ficon c-purple"><svg class="icon"><use href="#i-tree"/></svg></div><div class="ftext"><span class="fcode c-purple">TRM</span><span class="fname">TREE<br>MANAGEMENT</span></div><span class="fnum c-purple">5</span><span class="fdot" style="background:var(--purple)"></span></div>
+              <div class="frow"><div class="ficon c-teal"><svg class="icon"><use href="#i-shield"/></svg></div><div class="ftext"><span class="fcode c-teal">TFS</span><span class="fname">TRAFFIC<br>SAFETY</span></div><span class="fnum c-teal">6</span><span class="fdot" style="background:var(--teal)"></span></div>
+              <div class="frow"><div class="ficon c-green"><svg class="icon"><use href="#i-users"/></svg></div><div class="ftext"><span class="fcode c-green">PR</span><span class="fname">PUBLIC<br>RELATIONS</span></div><span class="fnum c-green">12</span><span class="fdot" style="background:var(--green)"></span></div>
+            </div>
+
+            <div class="flow-ring">
+              <span class="tick n"></span><span class="tick e"></span><span class="tick s"></span><span class="tick w"></span>
+              <span class="chev out">»</span>
+              <div class="ring-inner"><span class="n">56</span><span class="l">TOTAL<br>ACTIVE TASKS</span></div>
+            </div>
+          </div>
+
+          <div class="flow-strip">
+            <div class="fchip"><svg class="icon c-red"><use href="#i-cone"/></svg><span class="tick-line" style="background:var(--red)"></span><span class="fchip-num c-red">18</span><span class="fchip-code">RMD</span></div>
+            <div class="fchip"><svg class="icon c-cyan"><use href="#i-drop"/></svg><span class="tick-line" style="background:var(--cyan)"></span><span class="fchip-num c-cyan">7</span><span class="fchip-code">DMD</span></div>
+            <div class="fchip"><svg class="icon c-orange"><use href="#i-bolt"/></svg><span class="tick-line" style="background:var(--orange)"></span><span class="fchip-num c-orange">8</span><span class="fchip-code">ELS</span></div>
+            <div class="fchip"><svg class="icon c-purple"><use href="#i-tree"/></svg><span class="tick-line" style="background:var(--purple)"></span><span class="fchip-num c-purple">5</span><span class="fchip-code">TRM</span></div>
+            <div class="fchip"><svg class="icon c-teal"><use href="#i-shield"/></svg><span class="tick-line" style="background:var(--teal)"></span><span class="fchip-num c-teal">6</span><span class="fchip-code">TFS</span></div>
+            <div class="fchip"><svg class="icon c-green"><use href="#i-users"/></svg><span class="tick-line" style="background:var(--green)"></span><span class="fchip-num c-green">12</span><span class="fchip-code">PR</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="mgmt-panel">
+        <div class="mgmt-panel-head"><span class="h">TEAM WORKLOAD</span><span class="dropdown-mini">All Depts <svg class="icon" style="width:12px;height:12px"><use href="#i-chev"/></svg></span></div>
+        <div class="rings-row">
+          <div class="ring-item"><div class="ring" style="--pct:87;--ring-color:var(--red)"><span>87%</span></div><div class="ring-label">Road<br>Maintenance</div></div>
+          <div class="ring-item"><div class="ring" style="--pct:72;--ring-color:var(--orange)"><span>72%</span></div><div class="ring-label">Electrical<br>Services</div></div>
+          <div class="ring-item"><div class="ring" style="--pct:65;--ring-color:var(--cyan)"><span>65%</span></div><div class="ring-label">Drainage<br>Mgmt.</div></div>
+          <div class="ring-item"><div class="ring" style="--pct:61;--ring-color:var(--purple)"><span>61%</span></div><div class="ring-label">Tree<br>Mgmt.</div></div>
+          <div class="ring-item"><div class="ring" style="--pct:48;--ring-color:var(--teal)"><span>48%</span></div><div class="ring-label">Traffic<br>Safety</div></div>
+        </div>
+      </div>
+
+      <div class="mgmt-panel">
+        <div class="mgmt-panel-head"><span class="h">RECENT ALLOCATIONS</span><span class="action" id="viewAllBtn">View All <svg class="icon" style="width:12px;height:12px"><use href="#i-arrow"/></svg></span></div>
+
+        <div class="alloc-item" data-detail="Reported by 2 students · Priority: High">
+          <div class="alloc-row">
+            <div class="alloc-icon bg-red c-red"><svg class="icon"><use href="#i-cone"/></svg></div>
+            <div class="alloc-body">
+              <div class="alloc-title">Pothole Repair — VIT Main Road</div>
+              <div class="alloc-sub">Assigned to Road Maintenance</div>
+            </div>
+            <div class="alloc-meta"><span class="status-tag progress">IN PROGRESS</span><span class="alloc-time">2h ago</span></div>
+          </div>
+        </div>
+
+        <div class="alloc-item" data-detail="Reported by 1 student · Priority: Medium">
+          <div class="alloc-row">
+            <div class="alloc-icon bg-orange c-orange"><svg class="icon"><use href="#i-bolt"/></svg></div>
+            <div class="alloc-body">
+              <div class="alloc-title">Street Light Fault — Hostel Road</div>
+              <div class="alloc-sub">Assigned to Electrical Services</div>
+            </div>
+            <div class="alloc-meta"><span class="status-tag assigned">ASSIGNED</span><span class="alloc-time">3h ago</span></div>
+          </div>
+        </div>
+
+        <div class="alloc-item" data-detail="Reported by 4 students · Priority: High">
+          <div class="alloc-row">
+            <div class="alloc-icon bg-cyan c-cyan"><svg class="icon"><use href="#i-drop"/></svg></div>
+            <div class="alloc-body">
+              <div class="alloc-title">Waterlogging — Sports Complex Road</div>
+              <div class="alloc-sub">Assigned to Drainage Management</div>
+            </div>
+            <div class="alloc-meta"><span class="status-tag pending">PENDING</span><span class="alloc-time">5h ago</span></div>
+          </div>
+        </div>
+
+        <div class="alloc-item" data-detail="Cleared and verified by officer">
+          <div class="alloc-row">
+            <div class="alloc-icon bg-purple c-purple"><svg class="icon"><use href="#i-tree"/></svg></div>
+            <div class="alloc-body">
+              <div class="alloc-title">Fallen Tree — Library Road</div>
+              <div class="alloc-sub">Assigned to Tree Management</div>
+            </div>
+            <div class="alloc-meta"><span class="status-tag resolved">RESOLVED</span><span class="alloc-time">1d ago</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+</div><!-- /mgmtPaneOverview -->
+
+<div class="mgmt-pane" id="mgmtPaneCenter">
+<!-- ================= MANAGEMENT CENTER: departments / officers / work allocation ================= -->
+
+      <!-- ============ DEPARTMENTS ============ -->
+      <div class="section">
+        <div class="section-head c-red">
+          <div class="section-icon bg-red c-red"><svg class="icon"><use href="#i-buildings"/></svg></div>
+          <div class="section-title c-red">DEPARTMENTS</div>
+          <div class="section-line c-red"><span class="d1"></span><span class="d2"></span></div>
+          <div class="view-all c-red" data-toast="Opening all departments">View All Departments <svg class="icon"><use href="#i-arrow"/></svg></div>
+        </div>
+        <div class="dept-row" id="deptRow"></div>
+      </div>
+
+      <!-- ============ OFFICERS ============ -->
+      <div class="section">
+        <div class="section-head c-cyan">
+          <div class="section-icon bg-cyan c-cyan"><svg class="icon"><use href="#i-id"/></svg></div>
+          <div class="section-title c-cyan">OFFICERS</div>
+          <div class="section-line c-cyan"><span class="d1"></span><span class="d2"></span></div>
+          <div class="view-all c-cyan" data-toast="Opening all officers">View All Officers <svg class="icon"><use href="#i-arrow"/></svg></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="officer-table">
+            <thead>
+              <tr><th>OFFICER</th><th>DEPARTMENT</th><th>ROLE</th><th>STATUS</th><th>ACTIVE TASKS</th><th>LOAD</th><th>CONTACT</th></tr>
+            </thead>
+            <tbody id="officerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ WORK ALLOCATION ============ -->
+      <div class="section" style="margin-bottom:0;">
+        <div class="section-head c-orange">
+          <div class="section-icon bg-orange c-orange"><svg class="icon"><use href="#i-layers"/></svg></div>
+          <div class="section-title c-orange">WORK ALLOCATION</div>
+          <div class="section-line c-orange"><span class="d1"></span><span class="d2"></span></div>
+          <div class="view-all c-orange" data-toast="Opening all allocations">View All Allocations <svg class="icon"><use href="#i-arrow"/></svg></div>
+        </div>
+        <div class="kanban" id="kanban"></div>
+      </div>
+    </div><!-- /mgmtPaneCenter -->
+
+<!-- department drawer (shared by the Overview hub's node clicks) -->
+<div class="drawer-overlay" id="mgmtDrawerOverlay"></div>
+<div class="drawer" id="mgmtDrawer">
+  <button class="drawer-close" id="mgmtDrawerClose"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 12 12)"/></svg></button>
+  <div class="drawer-icon-lg" id="mgmtDrawerIcon"></div>
+  <h2 id="mgmtDrawerTitle">Department</h2>
+  <div class="drawer-sub" id="mgmtDrawerSub">Live operational snapshot</div>
+  <div class="drawer-stat-grid" id="mgmtDrawerStats"></div>
+  <div class="drawer-section-h">ASSIGNED OFFICERS</div>
+  <div id="mgmtDrawerOfficers"></div>
+</div>
+
+</div><!-- /mgmt-imported -->
+</div><!-- /view-management -->
+
+<div id="view-complaints" class="app-view">
+<div class="complaints-imported">
+<div class="bg"></div>
+
+<div class="app">
+
+  
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="crumb"><span class="dot">●</span> ROAD HAZARD DATABASE</div>
+        <h1>All Complaints</h1>
+        <p>Monitor, review and manage road hazards reported across <span class="hi">VIT Vellore</span>.</p>
+      </div>
+      <button class="btn-report">+ REPORT HAZARD</button>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat"><div class="label">TOTAL</div><div class="value" id="acStatTotal">0</div></div>
+      <div class="stat pending"><div class="label">PENDING</div><div class="value" id="acStatPending">0</div></div>
+      <div class="stat progress"><div class="label">IN PROGRESS</div><div class="value" id="acStatProgress">0</div></div>
+      <div class="stat resolved"><div class="label">RESOLVED</div><div class="value" id="acStatResolved">0</div></div>
+      <div class="stat critical"><div class="label">CRITICAL</div><div class="value" id="acStatCritical">0</div></div>
+      <div class="stat highrisk"><div class="label">HIGH RISK</div><div class="value" id="acStatHighRisk">0</div></div>
+    </div>
+
+    <div class="grid">
+
+      <!-- MONITOR PANEL -->
+      <div class="monitor-panel">
+        <h3>VIT COMPLAINT MONITOR</h3>
+        <div class="monitor-row active"><span class="k">Active</span><span class="v" id="acMonActive">0</span></div>
+        <div class="monitor-row critical"><span class="k">Critical</span><span class="v" id="acMonCritical">0</span></div>
+        <div class="monitor-row pending"><span class="k">Pending</span><span class="v" id="acMonPending">0</span></div>
+        <div class="monitor-row resolved"><span class="k">Resolved</span><span class="v" id="acMonResolved">0</span></div>
+        <div class="monitor-zone">
+          <div class="zl">MONITORING AREA</div>
+          <div class="zv">VIT <span>VELLORE</span></div>
+        </div>
+      </div>
+
+      <!-- COMPLAINT PANEL -->
+      <div class="complaint-panel">
+        <div class="cp-head">
+          <div class="cp-head-left">
+            <h2>ALL COMPLAINTS</h2>
+            <span class="count" id="acRecordCount">0 RECORDS</span>
+          </div>
+          <div class="live"><span class="pulse"></span> LIVE</div>
+        </div>
+
+        <div class="cp-filters">
+          <div class="search-box">
+            🔍 <input type="text" placeholder="SEARCH COMPLAINTS / ID / LOCATION">
+          </div>
+          <div class="filter-select">STATUS ▾</div>
+          <div class="filter-select">PRIORITY ▾</div>
+          <div class="filter-select">HAZARD TYPE ▾</div>
+          <div class="filter-select">DATE ▾</div>
+          <button class="reset-btn">RESET</button>
+        </div>
+
+        <div class="cp-list" id="cpList"></div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <div class="online"><span class="d"></span> SYSTEM ONLINE</div>
+      <div class="sep">|</div>
+      <div class="metric"><span class="k">ACTIVE HAZARDS</span><span class="v" id="acBarActive">0</span></div>
+      <div class="metric"><span class="k">HIGH RISK ZONES</span><span class="v" id="acBarHighRisk">0</span></div>
+      <div class="metric"><span class="k">AFFECTED ROADS</span><span class="v" id="acBarRoads">0</span></div>
+      <div class="metric critical"><span class="k">RESOLVED TODAY</span><span class="v" id="acBarResolved">0</span></div>
+      <div class="zone">LAST SYNC <span id="syncTime">14:36:12</span></div>
+    </div>
+
+  </main>
+</div>
+
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="overlay">
+  <div class="detail" id="detailBody"></div>
+</div>
+
+
+</div><!-- /complaints-imported -->
+</div><!-- /view-complaints -->
+
+<div id="view-map" class="app-view">
+<div class="map-imported">
+<div id="app">
+  <div id="rgMap"></div>
+  <div id="map-tint"></div>
+  <div id="map-grain"></div>
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="brand">
+      <div class="brand-mark">RG</div>
+      <div class="brand-text">
+        <div class="name">ROAD GUARDIAN</div>
+        <div class="sub">DATABASE SYSTEM</div>
+      </div>
+    </div>
+    <div id="nav">
+      <button>DASHBOARD</button>
+      <button>ALL COMPLAINTS</button>
+      <button class="active">MAP VIEW</button>
+      <button>ANALYTICS</button>
+      <button>ALERTS</button>
+    </div>
+    <div id="topbar-right">
+      <div id="searchbox">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" placeholder="SEARCH ZONE / LOCATION / ID" />
+      </div>
+      <div class="status-pill"><span class="status-dot"></span>ONLINE</div>
+      <div class="status-pill" style="color:var(--text)">VIT VELLORE</div>
+    </div>
+  </div>
+
+  <!-- LEFT CONTROLS -->
+  <div id="left-controls">
+    <div class="float-panel">
+      <div class="float-title">MAP LAYERS</div>
+      <div class="layer-row on" data-layer="hazards">
+        <div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        HAZARDS
+      </div>
+      <div class="layer-row on" data-layer="zones">
+        <div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        RISK ZONES
+      </div>
+      <div class="layer-row on" data-layer="roads">
+        <div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        ROAD NETWORK
+      </div>
+      <div class="layer-row on" data-layer="traffic">
+        <div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        TRAFFIC
+      </div>
+    </div>
+    <div class="float-panel">
+      <div class="float-title">FILTER</div>
+      <div class="filter-chip-row">
+        <div class="chip active" data-filter="all">ALL</div>
+        <div class="chip" data-filter="critical">CRITICAL</div>
+        <div class="chip" data-filter="high">HIGH</div>
+        <div class="chip" data-filter="medium">MEDIUM</div>
+        <div class="chip" data-filter="resolved">RESOLVED</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT INTEL PANEL -->
+  <div id="right-panel">
+    <div id="right-panel-inner">
+      <div class="panel-scroll" id="detail-view"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM HUD -->
+  <div id="hud">
+    <div class="hud-item online"><span class="status-dot"></span><span class="hv">SYSTEM ONLINE</span></div>
+    <div class="hud-item"><span class="hv crit" id="hud-active">127</span><span class="hl">ACTIVE HAZARDS</span></div>
+    <div class="hud-item"><span class="hv" id="hud-zones">15</span><span class="hl">HIGH RISK ZONES</span></div>
+    <div class="hud-item"><span class="hv" id="hud-roads">42</span><span class="hl">AFFECTED ROADS</span></div>
+    <div class="hud-item"><span class="hv" style="color:var(--green)" id="hud-resolved">86</span><span class="hl">RESOLVED TODAY</span></div>
+    <div class="hud-item"><span class="hv" id="hud-time">--:--:--</span><span class="hl">LAST UPDATE</span></div>
+  </div>
+</div>
+</div><!-- /map-imported -->
+</div><!-- /view-map -->
+
+</main>
+
+<!-- ================= FLOATING REPORT BUTTON ================= -->
+<a class="fab" id="fabReport" href="#report-hazard" aria-label="Report New Hazard">
+  <span class="fab-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </span>
+  <span class="fab-text">Report Hazard</span>
+</a>
+
+<!-- ================= REPORT MODAL ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal glass">
+    <div class="modal-head">
+      <div>
+        <h3>Report a New Hazard</h3>
+        <p>Help us keep VIT Vellore safe — every report reaches the right department instantly.</p>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+    </div>
+    <form class="modal-form" id="reportForm">
+      <label>Hazard Category
+        <select required>
+          <option value="">Select category</option>
+          <option>Pothole</option>
+          <option>Streetlight Fault</option>
+          <option>Water Logging</option>
+          <option>Fallen Tree</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Location
+        <input type="text" placeholder="e.g. Near SJT Road" required>
+      </label>
+      <label>Description
+        <textarea rows="3" placeholder="Briefly describe the hazard"></textarea>
+      </label>
+      <button type="submit" class="btn-submit">
+        <span>Submit Report</span>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+</div><!-- /.main-area -->
+
+<!-- ================= TOAST ================= -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M2 12l1.6 1.6L9 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>Report submitted — routed to Maintenance Dept.</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
